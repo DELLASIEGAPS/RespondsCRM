@@ -1,4 +1,4 @@
-const CACHE_NAME = "della-siega-crm-shell-v1";
+const CACHE_NAME = "della-siega-crm-shell-v2";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./config.js", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

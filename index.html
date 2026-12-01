@@ -32,6 +32,8 @@
       <p id="auth-message" class="form-message" role="status"></p>
       <button id="auth-sign-out" class="text-button" type="button" hidden>Se déconnecter de ce compte</button>
       <p class="tiny muted">Accès sur invitation uniquement. Demandez l’accès à votre responsable.</p>
+      <button id="open-demo" class="button button-secondary button-wide" type="button">Voir la démonstration sans mot de passe</button>
+      <p class="tiny muted">Démonstration en lecture seule avec données fictives. Ne saisissez aucune donnée personnelle ou professionnelle.</p>
     </div>
   </div>
 
@@ -47,12 +49,13 @@
         <button class="nav-link" data-view="onboarding"><span aria-hidden="true">✓</span> Guide d’équipe</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="security-note"><span class="secure-dot"></span><span>Espace privé<br><small>Données de votre équipe</small></span></div>
+        <div class="security-note"><span class="secure-dot"></span><span><span id="space-label">Espace privé</span><br><small id="space-description">Données de votre équipe</small></span></div>
         <button id="sign-out" class="nav-link sign-out"><span aria-hidden="true">↪</span> Se déconnecter</button>
       </div>
     </aside>
 
     <main class="main-content">
+      <div id="demo-notice" class="demo-notice" hidden><span>Mode démonstration : données fictives, lecture seule. Aucun compte n’est connecté et rien n’est enregistré.</span> <button id="demo-exit" class="text-button" type="button">Quitter la démonstration</button></div>
       <header class="topbar">
         <button id="mobile-menu" class="icon-button mobile-menu" type="button" aria-label="Ouvrir le menu">☰</button>
         <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">Vue d’ensemble</h1></div>

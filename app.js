@@ -21,7 +21,7 @@ const authScreen = document.getElementById("auth-screen");
 const appShell = document.getElementById("app-shell");
 const authMessage = document.getElementById("auth-message");
 const toast = document.getElementById("toast");
-const state = { client: null, user: null, teamId: null, teams: [], contacts: [], activities: [], toastTimer: null };
+const state = { client: null, user: null, teamId: null, teams: [], contacts: [], activities: [], toastTimer: null, demo: false };
 
 function showToast(message, isError = false) {
   toast.textContent = message;
@@ -36,6 +36,7 @@ function setFormMessage(id, message) {
 }
 
 function showAuth(message = "") {
+  state.demo = false;
   state.user = null;
   state.teamId = null;
   state.teams = [];
@@ -43,8 +44,45 @@ function showAuth(message = "") {
   state.activities = [];
   appShell.hidden = true;
   authScreen.hidden = false;
+  document.getElementById("demo-notice").hidden = true;
+  setDemoControls(false);
   authMessage.textContent = message;
   document.getElementById("auth-sign-out").hidden = !state.client;
+}
+
+function setDemoControls(demo) {
+  for (const id of ["add-contact", "add-activity", "ack-checkbox", "acknowledge"]) {
+    document.getElementById(id).disabled = demo;
+  }
+  document.querySelectorAll("[data-add-contact]").forEach((button) => { button.disabled = demo; });
+  document.getElementById("space-label").textContent = demo ? "Démonstration publique" : "Espace privé";
+  document.getElementById("space-description").textContent = demo ? "Données fictives" : "Données de votre équipe";
+  document.getElementById("sign-out").lastChild.textContent = demo ? " Quitter la démonstration" : " Se déconnecter";
+}
+
+function openDemo() {
+  state.demo = true;
+  state.user = { id: "demo-user", email: "Données fictives", user_metadata: { first_name: "visiteur" } };
+  state.teamId = "demo-team";
+  state.teams = [{ id: "demo-team", name: "Démonstration", role: "member" }];
+  state.contacts = [{
+    id: "demo-contact", first_name: "Camille", last_name: "Exemple", company: "Entreprise fictive",
+    email: "", job_title: "", phone: "", kind: "prospect", status: "qualified",
+    created_by: "demo-user", next_step: "Préparer un rendez-vous", next_due_at: null
+  }];
+  state.activities = [{
+    id: "demo-activity", contact_id: "demo-contact", kind: "meeting",
+    title: "Rendez-vous de présentation", summary: "Exemple fictif d’une activité enregistrée.",
+    occurred_at: new Date().toISOString(), due_at: null, proof_path: null
+  }];
+  authScreen.hidden = true;
+  appShell.hidden = false;
+  document.getElementById("demo-notice").hidden = false;
+  document.getElementById("team-picker-wrap").hidden = true;
+  renderWorkspace();
+  renderAcknowledgement(null);
+  setDemoControls(true);
+  switchView("dashboard");
 }
 
 function safeText(value) {
@@ -215,7 +253,7 @@ function renderContactTable() {
     const actions = document.createElement("div");
     actions.className = "row-actions";
     const role = state.teams.find((team) => team.id === state.teamId)?.role;
-    if (contact.created_by === state.user.id || role === "manager" || role === "admin") {
+    if (!state.demo && (contact.created_by === state.user.id || role === "manager" || role === "admin")) {
       const edit = document.createElement("button");
       edit.className = "row-action";
       edit.type = "button";
@@ -228,7 +266,7 @@ function renderContactTable() {
     logActivity.type = "button";
     logActivity.textContent = "Consigner une action";
     logActivity.addEventListener("click", () => openActivityDialog(contact.id));
-    actions.append(logActivity);
+    if (!state.demo) actions.append(logActivity);
     actionCell.append(actions);
     row.append(personCell, companyCell, statusCell, ownerCell, nextCell, actionCell);
     tbody.append(row);
@@ -347,6 +385,7 @@ async function refreshWorkspace() {
 }
 
 async function activateSession(session) {
+  if (state.demo) return;
   if (!session) {
     showAuth();
     return;
@@ -423,6 +462,10 @@ function openActivityDialog(contactId = "") {
 
 async function saveContact(event) {
   event.preventDefault();
+  if (state.demo) {
+    setFormMessage("contact-form-error", "La démonstration est en lecture seule.");
+    return;
+  }
   const form = event.currentTarget;
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = true;
@@ -463,6 +506,10 @@ async function saveContact(event) {
 
 async function saveActivity(event) {
   event.preventDefault();
+  if (state.demo) {
+    setFormMessage("activity-form-error", "La démonstration est en lecture seule.");
+    return;
+  }
   const form = event.currentTarget;
   const submit = form.querySelector('[type="submit"]');
   const file = form.elements.proof.files[0] || null;
@@ -516,6 +563,10 @@ async function openProof(path) {
 }
 
 async function acknowledgePolicy() {
+  if (state.demo) {
+    showToast("La démonstration est en lecture seule.", true);
+    return;
+  }
   const button = document.getElementById("acknowledge");
   button.disabled = true;
   const { data, error } = await state.client.from("onboarding_acknowledgements")
@@ -531,6 +582,8 @@ async function acknowledgePolicy() {
 }
 
 function bindInterface() {
+  document.getElementById("open-demo").addEventListener("click", openDemo);
+  document.getElementById("demo-exit").addEventListener("click", () => showAuth("Vous avez quitté la démonstration."));
   document.getElementById("auth-sign-out").addEventListener("click", async () => {
     if (!state.client) return;
     const { error } = await state.client.auth.signOut();
@@ -543,6 +596,11 @@ function bindInterface() {
     button.disabled = true;
     authMessage.textContent = "";
     const values = new FormData(form);
+    if (!state.client) {
+      authMessage.textContent = "La connexion n’est pas encore configurée. Utilisez la démonstration pour découvrir l’interface.";
+      button.disabled = false;
+      return;
+    }
     const { data, error } = await state.client.auth.signInWithPassword({
       email: safeText(values.get("email")), password: String(values.get("password") || "")
     });
@@ -551,6 +609,10 @@ function bindInterface() {
     button.disabled = false;
   });
   document.getElementById("sign-out").addEventListener("click", async () => {
+    if (state.demo) {
+      showAuth("Vous avez quitté la démonstration.");
+      return;
+    }
     const { error } = await state.client.auth.signOut();
     if (error) showToast(`Déconnexion impossible : ${error.message}`, true);
     else showAuth("Vous êtes déconnecté.");
@@ -615,6 +677,7 @@ async function initialize() {
       auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
     });
     state.client.auth.onAuthStateChange((_event, session) => {
+      if (state.demo) return;
       if (!session) showAuth();
       else if (!state.user || state.user.id !== session.user.id) {
         queueMicrotask(() => activateSession(session));

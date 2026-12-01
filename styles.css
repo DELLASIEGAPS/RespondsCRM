@@ -67,6 +67,7 @@ textarea { resize: vertical; }
 .secure-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #62c6a1; box-shadow: 0 0 0 4px #264b4b; }
 .sign-out { color: #c4cfdd; }
 .main-content { min-height: 100svh; margin-left: 244px; padding: 0 42px 18px; }
+.demo-notice { margin-top: 16px; padding: 12px 16px; border: 1px solid #e8c673; border-radius: 9px; background: var(--gold-pale); color: #684600; font-size: 12px; font-weight: 700; line-height: 1.5; }
 .topbar { display: flex; min-height: 99px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .topbar .eyebrow { margin-bottom: 4px; }
 .topbar h1 { margin: 0; font: 800 21px "Manrope", sans-serif; letter-spacing: -.03em; }
