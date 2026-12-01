@@ -33,7 +33,7 @@
       <button id="auth-sign-out" class="text-button" type="button" hidden>Se déconnecter de ce compte</button>
       <p class="tiny muted">Accès sur invitation uniquement. Demandez l’accès à votre responsable.</p>
       <button id="open-demo" class="button button-secondary button-wide" type="button">Voir la démonstration sans mot de passe</button>
-      <p class="tiny muted">Démonstration avec données fictives, sans enregistrement. Ne saisissez aucune donnée personnelle ou professionnelle.</p>
+      <p class="tiny muted">Démonstration sans enregistrement : coordonnées professionnelles publiques et exemples fictifs. Ne saisissez aucune donnée personnelle ou professionnelle.</p>
     </div>
   </div>
 
@@ -56,7 +56,7 @@
     </aside>
 
     <main class="main-content">
-      <div id="demo-notice" class="demo-notice" hidden><span>Mode démonstration public : données fictives uniquement. Les essais ne sont ni enregistrés ni envoyés.</span> <button id="demo-exit" class="text-button" type="button">Quitter la démonstration</button></div>
+      <div id="demo-notice" class="demo-notice" hidden><span>Mode démonstration public : exemples fictifs et coordonnées professionnelles publiques. Les essais ne sont ni enregistrés ni envoyés.</span> <button id="demo-exit" class="text-button" type="button">Quitter la démonstration</button></div>
       <header class="topbar">
         <button id="mobile-menu" class="icon-button mobile-menu" type="button" aria-label="Ouvrir le menu">☰</button>
         <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">Vue d’ensemble</h1></div>
@@ -120,6 +120,15 @@
       <section id="view-demo-features" class="view" hidden>
         <div class="section-intro"><div><p class="eyebrow">SIMULATION · DONNÉES FICTIVES</p><h2>Parcours et modules</h2><p>Les essais sont effacés en quittant ou en rechargeant la page. Aucun e-mail n’est envoyé.</p></div><button id="reset-demo-features" class="button button-secondary" type="button">Réinitialiser les essais</button></div>
         <div class="demo-feature-grid">
+          <section class="panel demo-feature-card demo-feature-wide" aria-labelledby="company-profile-title">
+            <p class="eyebrow">PRÉSENTATION PUBLIQUE · RE’SPOND’S</p>
+            <h3 id="company-profile-title">RE’SPOND’S Tech &amp; Invest</h3>
+            <p>LLC au Nouveau-Mexique, États-Unis. Conseil Microsoft 365 et SharePoint, Power Platform, automatisation, bases de données, formation et accompagnement.</p>
+            <p>Services complémentaires : nettoyage, entretien paysager, débroussaillage, taille de haies, entretien de bateaux et de véhicules, écotourisme et aide à domicile.</p>
+            <p>France : <a href="tel:+33754070181">+33 7 54 07 01 81</a> · Canada : <a href="tel:+14184560660">+1 418 456 0660</a><br>
+              <a href="mailto:support@dsdata.biz">support@dsdata.biz</a> · <a href="https://www.dsdata.biz/" target="_blank" rel="noopener noreferrer">dsdata.biz</a> · <a href="https://dellasiegaps.github.io/responds-tech-invest/" target="_blank" rel="noopener noreferrer">Site RE’SPOND’S</a></p>
+            <p>Ces coordonnées sont publiques ; les exemples de missions et de personnes ci-dessous restent fictifs.</p>
+          </section>
           <section class="panel demo-feature-card" aria-labelledby="demo-collaborator-title">
             <p class="eyebrow">PARCOURS 01</p><h3 id="demo-collaborator-title">Intégration collaborateur</h3>
             <p>Étapes fictives à cocher pour essayer le suivi.</p><div id="demo-collaborator-tasks"></div><p id="demo-collaborator-progress" role="status"></p>
