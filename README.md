@@ -40,6 +40,12 @@ L’application actuellement publiée utilise toujours Supabase et ne comporte p
 
 Ces fonctions ne constituent ni un serveur ni une protection d’accès à elles seules. Avant toute utilisation réelle, il reste notamment à mettre en place l’authentification Entra ID et l’invitation des clients, le stockage Azure, des autorisations serveur sur chaque requête, la prévention transactionnelle des arrivées simultanées, l’envoi fiable des e-mails au moyen d’une file transactionnelle et un suivi des échecs. Il faudra également fournir les interfaces collaborateur, responsable et client, configurer les applications Teams / Outlook et valider la confidentialité, l’information des personnes concernées et la durée de conservation. Aucune géolocalisation ni surveillance automatique n’est implémentée.
 
+## Listes SharePoint de préparation
+
+Huit listes vides préfixées `RespondsCRM TEST -` ont été créées sur le site SharePoint de l'organisation : Missions, Affectations, Presences, Evenements, Parcours, Etapes, Notifications et Contacts. Elles comportent uniquement des colonnes techniques de première ébauche et ne sont **pas connectées à l'application**. Leurs autorisations sont uniques : au moment de la vérification, seul le compte administrateur ayant créé les listes apparaît dans les affectations directes. Les administrateurs de collection de sites conservent leurs droits. Ne pas y enregistrer de données réelles : ces listes ne garantissent pas l'isolation des clients, la cohérence transactionnelle du pointage, l'audit, les notifications ou la conservation.
+
+Avant de les utiliser, concevoir et tester les autorisations par mission côté serveur, les champs et contraintes nécessaires, l'authentification Entra, le traitement des événements et l'envoi fiable des notifications. Aucun compte de service, consentement applicatif ni permission Graph ou Exchange n'a été créé pour cette préparation.
+
 ## Fichiers
 
 - `index.html`, `styles.css`, `app.js` : interface adaptative et opérations CRM.
