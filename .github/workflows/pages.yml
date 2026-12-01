@@ -29,6 +29,8 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html styles.css app.js config.js manifest.webmanifest icon.svg sw.js _site/
+          mkdir -p _site/presence
+          cp presence/time-summary.mjs _site/presence/
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

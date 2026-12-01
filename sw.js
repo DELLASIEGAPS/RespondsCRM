@@ -1,5 +1,5 @@
-const CACHE_NAME = "della-siega-crm-shell-v5";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./config.js", "./app.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "della-siega-crm-shell-v6";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./config.js", "./app.js", "./presence/time-summary.mjs", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

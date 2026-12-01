@@ -1,3 +1,5 @@
+import { summarizeTime, formatDuration } from "./presence/time-summary.mjs";
+
 const config = window.CRM_CONFIG || {};
 const POLICY_VERSION = "2026-11-v1";
 const PROOF_BUCKET = "crm-proofs";
@@ -23,6 +25,7 @@ const authMessage = document.getElementById("auth-message");
 const toast = document.getElementById("toast");
 const state = { client: null, user: null, teamId: null, teams: [], contacts: [], activities: [], toastTimer: null, demo: false };
 let demoFeatures = null;
+let demoTimer = null;
 const DEMO_TASKS = {
   collaborator: ["Présenter l’équipe et les responsabilités", "Lire les repères de l’équipe", "Préparer les accès de travail", "Planifier un point de suivi"],
   client: ["Clarifier le besoin du client", "Présenter l’interlocuteur et les prochaines étapes", "Préparer la mission", "Organiser un point de suivi"],
@@ -52,6 +55,8 @@ function setFormMessage(id, message) {
 
 function showAuth(message = "") {
   state.demo = false;
+  clearInterval(demoTimer);
+  demoTimer = null;
   demoFeatures = null;
   document.getElementById("demo-features-nav").hidden = true;
   state.user = null;
@@ -105,6 +110,8 @@ function openDemo() {
 }
 
 function resetDemoFeatures() {
+  clearInterval(demoTimer);
+  demoTimer = null;
   demoFeatures = {
     collaborator: DEMO_TASKS.collaborator.map(() => false),
     client: DEMO_TASKS.client.map(() => false),
@@ -114,6 +121,33 @@ function resetDemoFeatures() {
   document.getElementById("demo-report").value = "";
   document.getElementById("demo-visit-error").textContent = "";
   renderDemoFeatures();
+}
+
+function renderDemoTime() {
+  if (!state.demo || !demoFeatures) return;
+  try {
+    const totals = summarizeTime(demoFeatures.events, Date.now());
+    for (const [field, value] of Object.entries(totals)) {
+      document.getElementById(`demo-time-${field}`).textContent = formatDuration(value);
+    }
+    document.getElementById("demo-time-error").textContent = "";
+  } catch (error) {
+    document.getElementById("demo-time-error").textContent = `Calcul impossible : ${error.message}`;
+  }
+}
+
+function addDemoEvent(type, label) {
+  const at = new Date().toISOString();
+  const events = [...demoFeatures.events, { type, label, at }];
+  try {
+    summarizeTime(events, Date.parse(at));
+  } catch (error) {
+    document.getElementById("demo-visit-error").textContent = `Pointage impossible : ${error.message}`;
+    return null;
+  }
+  demoFeatures.events = events;
+  document.getElementById("demo-visit-error").textContent = "";
+  return at;
 }
 
 function renderDemoFeatures() {
@@ -152,6 +186,7 @@ function renderDemoFeatures() {
   document.getElementById("demo-resume").hidden = !demoFeatures.pause || Boolean(demoFeatures.departure);
   document.getElementById("demo-departure-form").hidden = !working;
   document.getElementById("demo-board-status").textContent = status.textContent;
+  renderDemoTime();
   const events = document.getElementById("demo-visit-events");
   events.replaceChildren();
   if (!demoFeatures.events.length) {
@@ -678,8 +713,10 @@ function bindInterface() {
   });
   document.getElementById("demo-arrival").addEventListener("click", () => {
     if (!state.demo || !demoFeatures || demoFeatures.arrival) return;
-    demoFeatures.arrival = new Date().toISOString();
-    demoFeatures.events.push({ at: demoFeatures.arrival, label: "Arrivée déclarée" });
+    const at = addDemoEvent("arrival", "Arrivée déclarée");
+    if (!at) return;
+    demoFeatures.arrival = at;
+    demoTimer = setInterval(renderDemoTime, 1000);
     renderDemoFeatures();
   });
   for (const [id, kind, label] of [
@@ -688,16 +725,16 @@ function bindInterface() {
   ]) {
     document.getElementById(id).addEventListener("click", () => {
       if (!state.demo || !demoFeatures || !demoFeatures.arrival || demoFeatures.departure || demoFeatures.pause) return;
+      if (!addDemoEvent(kind === "lunch" ? "lunch_start" : "break_start", label)) return;
       demoFeatures.pause = kind;
-      demoFeatures.events.push({ at: new Date().toISOString(), label });
       renderDemoFeatures();
     });
   }
   document.getElementById("demo-resume").addEventListener("click", () => {
     if (!state.demo || !demoFeatures || !demoFeatures.pause || demoFeatures.departure) return;
     const label = demoFeatures.pause === "lunch" ? "Fin de pause déjeuner" : "Fin de pause spontanée";
+    if (!addDemoEvent("resume", label)) return;
     demoFeatures.pause = null;
-    demoFeatures.events.push({ at: new Date().toISOString(), label });
     renderDemoFeatures();
   });
   document.getElementById("demo-departure-form").addEventListener("submit", (event) => {
@@ -708,9 +745,12 @@ function bindInterface() {
       document.getElementById("demo-visit-error").textContent = "Le rapport fictif doit contenir entre 1 et 4 000 caractères.";
       return;
     }
-    demoFeatures.departure = new Date().toISOString();
+    const at = addDemoEvent("departure", "Départ déclaré avec rapport");
+    if (!at) return;
+    demoFeatures.departure = at;
     demoFeatures.report = report;
-    demoFeatures.events.push({ at: demoFeatures.departure, label: "Départ déclaré avec rapport" });
+    clearInterval(demoTimer);
+    demoTimer = null;
     document.getElementById("demo-visit-error").textContent = "";
     renderDemoFeatures();
   });

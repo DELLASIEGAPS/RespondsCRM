@@ -78,6 +78,10 @@ textarea { resize: vertical; }
 .demo-feature-card textarea { display: block; margin-bottom: 10px; }
 .demo-presence-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .demo-events { padding-left: 20px; color: var(--ink-soft); font-size: 12px; line-height: 1.8; }
+.demo-time-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.demo-time-grid div { padding: 10px; border-radius: 8px; background: var(--paper); }
+.demo-time-grid dt { color: var(--ink-soft); font-size: 11px; }
+.demo-time-grid dd { margin: 5px 0 0; font-size: 14px; font-weight: 700; }
 .demo-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
 .demo-catalog span { padding: 9px; border-radius: 8px; background: var(--paper); color: var(--ink-soft); font-size: 11px; }
 .topbar { display: flex; min-height: 99px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }

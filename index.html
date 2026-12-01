@@ -159,6 +159,15 @@
             <p>Aperçu local de la mission exemple. Ce n’est pas un portail client sécurisé et aucune information n’est partagée.</p>
             <p id="demo-board-status"></p><h4>Journal des événements simulés</h4>
             <ol id="demo-visit-events" class="demo-events"></ol>
+            <h4>Récapitulatif des temps simulés</h4>
+            <dl class="demo-time-grid">
+              <div><dt>Temps écoulé</dt><dd id="demo-time-elapsedMs">0 h 00 min 00 s</dd></div>
+              <div><dt>Temps travaillé estimé</dt><dd id="demo-time-workMs">0 h 00 min 00 s</dd></div>
+              <div><dt>Pause déjeuner</dt><dd id="demo-time-lunchMs">0 h 00 min 00 s</dd></div>
+              <div><dt>Pauses spontanées</dt><dd id="demo-time-breakMs">0 h 00 min 00 s</dd></div>
+            </dl>
+            <p>Les deux types de pause sont déduits dans cette simulation ; ce calcul n’est pas une règle de paie.</p>
+            <p id="demo-time-error" class="form-message" role="alert"></p>
             <h4>Tableau des tâches fictives</h4>
             <div id="demo-job-tasks"></div><p id="demo-job-progress" role="status"></p>
           </section>
