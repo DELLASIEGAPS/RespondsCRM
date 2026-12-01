@@ -33,7 +33,7 @@
       <button id="auth-sign-out" class="text-button" type="button" hidden>Se déconnecter de ce compte</button>
       <p class="tiny muted">Accès sur invitation uniquement. Demandez l’accès à votre responsable.</p>
       <button id="open-demo" class="button button-secondary button-wide" type="button">Voir la démonstration sans mot de passe</button>
-      <p class="tiny muted">Démonstration en lecture seule avec données fictives. Ne saisissez aucune donnée personnelle ou professionnelle.</p>
+      <p class="tiny muted">Démonstration avec données fictives, sans enregistrement. Ne saisissez aucune donnée personnelle ou professionnelle.</p>
     </div>
   </div>
 
@@ -47,6 +47,7 @@
         <button class="nav-link" data-view="contacts"><span aria-hidden="true">◎</span> Contacts <span id="nav-contact-count" class="nav-count">0</span></button>
         <button class="nav-link" data-view="activities"><span aria-hidden="true">↗</span> Activités</button>
         <button class="nav-link" data-view="onboarding"><span aria-hidden="true">✓</span> Guide d’équipe</button>
+        <button id="demo-features-nav" class="nav-link" data-view="demo-features" hidden><span aria-hidden="true">▦</span> Modules démo</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="security-note"><span class="secure-dot"></span><span><span id="space-label">Espace privé</span><br><small id="space-description">Données de votre équipe</small></span></div>
@@ -55,7 +56,7 @@
     </aside>
 
     <main class="main-content">
-      <div id="demo-notice" class="demo-notice" hidden><span>Mode démonstration : données fictives, lecture seule. Aucun compte n’est connecté et rien n’est enregistré.</span> <button id="demo-exit" class="text-button" type="button">Quitter la démonstration</button></div>
+      <div id="demo-notice" class="demo-notice" hidden><span>Mode démonstration public : données fictives uniquement. Les essais ne sont ni enregistrés ni envoyés.</span> <button id="demo-exit" class="text-button" type="button">Quitter la démonstration</button></div>
       <header class="topbar">
         <button id="mobile-menu" class="icon-button mobile-menu" type="button" aria-label="Ouvrir le menu">☰</button>
         <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">Vue d’ensemble</h1></div>
@@ -116,6 +117,32 @@
         </div>
       </section>
 
+      <section id="view-demo-features" class="view" hidden>
+        <div class="section-intro"><div><p class="eyebrow">SIMULATION · DONNÉES FICTIVES</p><h2>Parcours et modules</h2><p>Les essais sont effacés en quittant ou en rechargeant la page. Aucun e-mail n’est envoyé.</p></div><button id="reset-demo-features" class="button button-secondary" type="button">Réinitialiser les essais</button></div>
+        <div class="demo-feature-grid">
+          <section class="panel demo-feature-card" aria-labelledby="demo-collaborator-title">
+            <p class="eyebrow">PARCOURS 01</p><h3 id="demo-collaborator-title">Intégration collaborateur</h3>
+            <p>Étapes fictives à cocher pour essayer le suivi.</p><div id="demo-collaborator-tasks"></div><p id="demo-collaborator-progress" role="status"></p>
+          </section>
+          <section class="panel demo-feature-card" aria-labelledby="demo-client-title">
+            <p class="eyebrow">PARCOURS 02</p><h3 id="demo-client-title">Intégration client</h3>
+            <p>Préparation fictive de la relation et de la mission.</p><div id="demo-client-tasks"></div><p id="demo-client-progress" role="status"></p>
+          </section>
+          <section class="panel demo-feature-card demo-feature-wide" aria-labelledby="demo-mission-title">
+            <p class="eyebrow">MISSION FICTIVE</p><h3 id="demo-mission-title">Intervention chez un client exemple</h3>
+            <p>Simulez une arrivée et un départ. Les heures proviennent de cet appareil, pas d’un serveur.</p>
+            <p id="demo-visit-status" role="status"></p>
+            <button id="demo-arrival" class="button button-primary" type="button">Simuler l’arrivée</button>
+            <form id="demo-departure-form" hidden>
+              <label for="demo-report">Rapport fictif obligatoire</label>
+              <textarea id="demo-report" rows="3" maxlength="4000" required placeholder="Utilisez uniquement des données fictives"></textarea>
+              <button class="button button-primary" type="submit">Simuler le départ</button>
+            </form>
+            <p id="demo-visit-error" class="form-message" role="alert"></p>
+          </section>
+        </div>
+        <section class="panel demo-feature-card"><p class="eyebrow">PÉRIMÈTRE</p><h3>Autres modules envisagés</h3><p>Ces modules ne sont pas encore développés. Ce catalogue n’est pas un accès fonctionnel.</p><div id="demo-catalog" class="demo-catalog"></div></section>
+      </section>
       <footer class="app-footer"><span>Un espace partagé, des informations utiles à toute l’équipe.</span><span>RE’SPOND’S Tech&Invest · CRM</span></footer>
     </main>
   </div>

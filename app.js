@@ -22,6 +22,20 @@ const appShell = document.getElementById("app-shell");
 const authMessage = document.getElementById("auth-message");
 const toast = document.getElementById("toast");
 const state = { client: null, user: null, teamId: null, teams: [], contacts: [], activities: [], toastTimer: null, demo: false };
+let demoFeatures = null;
+const DEMO_TASKS = {
+  collaborator: ["Présenter l’équipe et les responsabilités", "Lire les repères de l’équipe", "Préparer les accès de travail", "Planifier un point de suivi"],
+  client: ["Clarifier le besoin du client", "Présenter l’interlocuteur et les prochaines étapes", "Préparer la mission", "Organiser un point de suivi"]
+};
+const FUTURE_MODULES = [
+  "Administration et organisations", "Référentiel international", "Postes et organigramme", "Identités et sécurité",
+  "Dossiers collaborateurs", "Documents et contrats", "Entrées, mobilités et sorties", "Temps et activités",
+  "Congés et absences", "Portails collaborateurs et managers", "Recrutement", "Compétences et carrières",
+  "Formation", "Évaluations et entretiens", "Engagement des équipes", "Classification des postes",
+  "Rémunération et avantages", "Paie internationale", "Frais et déplacements", "Prestataires et freelances",
+  "Automatisation et validations", "Analyses et tableaux de bord RH", "Assistance IA", "Conformité et audit",
+  "Veille réglementaire", "Santé et sécurité", "API et intégrations"
+];
 
 function showToast(message, isError = false) {
   toast.textContent = message;
@@ -37,6 +51,8 @@ function setFormMessage(id, message) {
 
 function showAuth(message = "") {
   state.demo = false;
+  demoFeatures = null;
+  document.getElementById("demo-features-nav").hidden = true;
   state.user = null;
   state.teamId = null;
   state.teams = [];
@@ -62,6 +78,7 @@ function setDemoControls(demo) {
 
 function openDemo() {
   state.demo = true;
+  document.getElementById("demo-features-nav").hidden = false;
   state.user = { id: "demo-user", email: "Données fictives", user_metadata: { first_name: "visiteur" } };
   state.teamId = "demo-team";
   state.teams = [{ id: "demo-team", name: "Démonstration", role: "member" }];
@@ -82,7 +99,57 @@ function openDemo() {
   renderWorkspace();
   renderAcknowledgement(null);
   setDemoControls(true);
+  resetDemoFeatures();
   switchView("dashboard");
+}
+
+function resetDemoFeatures() {
+  demoFeatures = {
+    collaborator: DEMO_TASKS.collaborator.map(() => false),
+    client: DEMO_TASKS.client.map(() => false),
+    arrival: null, departure: null, report: ""
+  };
+  document.getElementById("demo-report").value = "";
+  document.getElementById("demo-visit-error").textContent = "";
+  renderDemoFeatures();
+}
+
+function renderDemoFeatures() {
+  for (const kind of ["collaborator", "client"]) {
+    const root = document.getElementById(`demo-${kind}-tasks`);
+    root.replaceChildren();
+    DEMO_TASKS[kind].forEach((task, index) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = demoFeatures[kind][index];
+      input.addEventListener("change", () => {
+        demoFeatures[kind][index] = input.checked;
+        renderDemoFeatures();
+      });
+      label.append(input, document.createTextNode(task));
+      root.append(label);
+    });
+    document.getElementById(`demo-${kind}-progress`).textContent =
+      `${demoFeatures[kind].filter(Boolean).length} / ${DEMO_TASKS[kind].length} étapes cochées dans cette simulation.`;
+  }
+  const status = document.getElementById("demo-visit-status");
+  if (demoFeatures.departure) {
+    status.textContent = `Départ simulé à ${formatDate(demoFeatures.departure, { hour: "2-digit", minute: "2-digit" })}. Rapport fictif : ${demoFeatures.report}`;
+  } else if (demoFeatures.arrival) {
+    status.textContent = `Arrivée simulée à ${formatDate(demoFeatures.arrival, { hour: "2-digit", minute: "2-digit" })}. Aucun e-mail envoyé.`;
+  } else {
+    status.textContent = "Aucune présence simulée.";
+  }
+  document.getElementById("demo-arrival").hidden = Boolean(demoFeatures.arrival);
+  document.getElementById("demo-departure-form").hidden = !demoFeatures.arrival || Boolean(demoFeatures.departure);
+  const catalog = document.getElementById("demo-catalog");
+  catalog.replaceChildren();
+  for (const name of FUTURE_MODULES) {
+    const item = document.createElement("span");
+    item.textContent = name;
+    catalog.append(item);
+  }
 }
 
 function safeText(value) {
@@ -403,6 +470,7 @@ async function activateSession(session) {
 }
 
 function switchView(name) {
+  if (name === "demo-features" && !state.demo) return;
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
   for (const button of document.querySelectorAll(".nav-link[data-view]")) {
     const active = button.dataset.view === name;
@@ -410,7 +478,7 @@ function switchView(name) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
-  const titles = { dashboard: "Vue d’ensemble", contacts: "Contacts", activities: "Activités", onboarding: "Guide d’équipe" };
+  const titles = { dashboard: "Vue d’ensemble", contacts: "Contacts", activities: "Activités", onboarding: "Guide d’équipe", "demo-features": "Modules démo" };
   document.getElementById("page-title").textContent = titles[name] || titles.dashboard;
 }
 
@@ -584,6 +652,27 @@ async function acknowledgePolicy() {
 function bindInterface() {
   document.getElementById("open-demo").addEventListener("click", openDemo);
   document.getElementById("demo-exit").addEventListener("click", () => showAuth("Vous avez quitté la démonstration."));
+  document.getElementById("reset-demo-features").addEventListener("click", () => {
+    if (state.demo) resetDemoFeatures();
+  });
+  document.getElementById("demo-arrival").addEventListener("click", () => {
+    if (!state.demo || !demoFeatures || demoFeatures.arrival) return;
+    demoFeatures.arrival = new Date().toISOString();
+    renderDemoFeatures();
+  });
+  document.getElementById("demo-departure-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!state.demo || !demoFeatures || !demoFeatures.arrival || demoFeatures.departure) return;
+    const report = document.getElementById("demo-report").value.trim();
+    if (!report || report.length > 4000) {
+      document.getElementById("demo-visit-error").textContent = "Le rapport fictif doit contenir entre 1 et 4 000 caractères.";
+      return;
+    }
+    demoFeatures.departure = new Date().toISOString();
+    demoFeatures.report = report;
+    document.getElementById("demo-visit-error").textContent = "";
+    renderDemoFeatures();
+  });
   document.getElementById("auth-sign-out").addEventListener("click", async () => {
     if (!state.client) return;
     const { error } = await state.client.auth.signOut();
