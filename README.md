@@ -36,7 +36,7 @@ Pour vérifier le paquet, ouvrez le [portail développeur Teams](https://dev.tea
 
 ## Présence et accès client : travail en cours
 
-L’application actuellement publiée utilise toujours Supabase et ne comporte pas encore de pointage, d’espace client ni de notifications. Le fichier `presence/domain.js` contient seulement les règles métier testables d’une future solution Microsoft 365 / Azure : accès limité aux personnes explicitement affectées à la mission, arrivée et départ déclarés par le collaborateur, rapport obligatoire au départ. L’heure doit être fournie par le serveur. Tester ces règles avec `node --test presence/domain.test.js`.
+L’application actuellement publiée utilise toujours Supabase et ne comporte pas encore de pointage, d’espace client ni de notifications. Le fichier `presence/domain.js` contient seulement les règles métier testables d’une future solution Microsoft 365 / Azure : accès limité aux personnes explicitement affectées à la mission, arrivée et départ déclarés par le collaborateur, rapport obligatoire au départ. `presence/onboarding.js` contient des règles de parcours et d'étapes distincts pour les collaborateurs et les clients. L’heure et l’identité doivent être fournies par le serveur et non par le navigateur. Tester ces règles avec `node --test presence/*.test.js`.
 
 Ces fonctions ne constituent ni un serveur ni une protection d’accès à elles seules. Avant toute utilisation réelle, il reste notamment à mettre en place l’authentification Entra ID et l’invitation des clients, le stockage Azure, des autorisations serveur sur chaque requête, la prévention transactionnelle des arrivées simultanées, l’envoi fiable des e-mails au moyen d’une file transactionnelle et un suivi des échecs. Il faudra également fournir les interfaces collaborateur, responsable et client, configurer les applications Teams / Outlook et valider la confidentialité, l’information des personnes concernées et la durée de conservation. Aucune géolocalisation ni surveillance automatique n’est implémentée.
 
@@ -48,3 +48,4 @@ Ces fonctions ne constituent ni un serveur ni une protection d’accès à elles
 - `manifest.webmanifest`, `sw.js` : installation mobile et cache limité aux ressources de l’interface ; les appels authentifiés et données privées ne sont jamais mis en cache hors ligne.
 - `teams-app/manifest.json` et `RespondsCRM-Teams.zip` : application personnelle Teams pour ordinateur et mobile.
 - `presence/domain.js` et `presence/domain.test.js` : règles métier de présence en cours de développement, sans stockage ni notification.
+- `presence/onboarding.js` et `presence/onboarding.test.js` : règles de parcours d'intégration en cours de développement, sans interface ni stockage.
