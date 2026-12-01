@@ -130,15 +130,28 @@
           </section>
           <section class="panel demo-feature-card demo-feature-wide" aria-labelledby="demo-mission-title">
             <p class="eyebrow">MISSION FICTIVE</p><h3 id="demo-mission-title">Intervention chez un client exemple</h3>
-            <p>Simulez une arrivée et un départ. Les heures proviennent de cet appareil, pas d’un serveur.</p>
+            <p>Simulez une arrivée, des pauses et un départ. Les heures proviennent de cet appareil, pas d’un serveur.</p>
             <p id="demo-visit-status" role="status"></p>
             <button id="demo-arrival" class="button button-primary" type="button">Simuler l’arrivée</button>
+            <div class="demo-presence-actions">
+              <button id="demo-lunch" class="button button-secondary" type="button" hidden>Début pause déjeuner</button>
+              <button id="demo-break" class="button button-secondary" type="button" hidden>Début pause spontanée</button>
+              <button id="demo-resume" class="button button-secondary" type="button" hidden>Reprendre le travail</button>
+            </div>
             <form id="demo-departure-form" hidden>
               <label for="demo-report">Rapport fictif obligatoire</label>
               <textarea id="demo-report" rows="3" maxlength="4000" required placeholder="Utilisez uniquement des données fictives"></textarea>
               <button class="button button-primary" type="submit">Simuler le départ</button>
             </form>
             <p id="demo-visit-error" class="form-message" role="alert"></p>
+          </section>
+          <section class="panel demo-feature-card demo-feature-wide" aria-labelledby="demo-client-board-title">
+            <p class="eyebrow">ESPACE CLIENT FICTIF</p><h3 id="demo-client-board-title">Suivi de l’intervention</h3>
+            <p>Aperçu local de la mission exemple. Ce n’est pas un portail client sécurisé et aucune information n’est partagée.</p>
+            <p id="demo-board-status"></p><h4>Journal des événements simulés</h4>
+            <ol id="demo-visit-events" class="demo-events"></ol>
+            <h4>Tableau des tâches fictives</h4>
+            <div id="demo-job-tasks"></div><p id="demo-job-progress" role="status"></p>
           </section>
         </div>
         <section class="panel demo-feature-card"><p class="eyebrow">PÉRIMÈTRE</p><h3>Autres modules envisagés</h3><p>Ces modules ne sont pas encore développés. Ce catalogue n’est pas un accès fonctionnel.</p><div id="demo-catalog" class="demo-catalog"></div></section>

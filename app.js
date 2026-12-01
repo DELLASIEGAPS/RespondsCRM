@@ -25,7 +25,8 @@ const state = { client: null, user: null, teamId: null, teams: [], contacts: [],
 let demoFeatures = null;
 const DEMO_TASKS = {
   collaborator: ["Présenter l’équipe et les responsabilités", "Lire les repères de l’équipe", "Préparer les accès de travail", "Planifier un point de suivi"],
-  client: ["Clarifier le besoin du client", "Présenter l’interlocuteur et les prochaines étapes", "Préparer la mission", "Organiser un point de suivi"]
+  client: ["Clarifier le besoin du client", "Présenter l’interlocuteur et les prochaines étapes", "Préparer la mission", "Organiser un point de suivi"],
+  job: ["Préparer l’intervention", "Réaliser les travaux prévus", "Vérifier le résultat", "Présenter le compte-rendu"]
 };
 const FUTURE_MODULES = [
   "Administration et organisations", "Référentiel international", "Postes et organigramme", "Identités et sécurité",
@@ -107,7 +108,8 @@ function resetDemoFeatures() {
   demoFeatures = {
     collaborator: DEMO_TASKS.collaborator.map(() => false),
     client: DEMO_TASKS.client.map(() => false),
-    arrival: null, departure: null, report: ""
+    job: DEMO_TASKS.job.map(() => false),
+    arrival: null, departure: null, report: "", pause: null, events: []
   };
   document.getElementById("demo-report").value = "";
   document.getElementById("demo-visit-error").textContent = "";
@@ -115,7 +117,7 @@ function resetDemoFeatures() {
 }
 
 function renderDemoFeatures() {
-  for (const kind of ["collaborator", "client"]) {
+  for (const kind of ["collaborator", "client", "job"]) {
     const root = document.getElementById(`demo-${kind}-tasks`);
     root.replaceChildren();
     DEMO_TASKS[kind].forEach((task, index) => {
@@ -136,13 +138,32 @@ function renderDemoFeatures() {
   const status = document.getElementById("demo-visit-status");
   if (demoFeatures.departure) {
     status.textContent = `Départ simulé à ${formatDate(demoFeatures.departure, { hour: "2-digit", minute: "2-digit" })}. Rapport fictif : ${demoFeatures.report}`;
+  } else if (demoFeatures.pause) {
+    status.textContent = demoFeatures.pause === "lunch" ? "Pause déjeuner simulée en cours." : "Pause spontanée simulée en cours.";
   } else if (demoFeatures.arrival) {
-    status.textContent = `Arrivée simulée à ${formatDate(demoFeatures.arrival, { hour: "2-digit", minute: "2-digit" })}. Aucun e-mail envoyé.`;
+    status.textContent = `Travail simulé en cours depuis ${formatDate(demoFeatures.arrival, { hour: "2-digit", minute: "2-digit" })}. Aucun e-mail envoyé.`;
   } else {
     status.textContent = "Aucune présence simulée.";
   }
   document.getElementById("demo-arrival").hidden = Boolean(demoFeatures.arrival);
-  document.getElementById("demo-departure-form").hidden = !demoFeatures.arrival || Boolean(demoFeatures.departure);
+  const working = Boolean(demoFeatures.arrival) && !demoFeatures.departure && !demoFeatures.pause;
+  document.getElementById("demo-lunch").hidden = !working;
+  document.getElementById("demo-break").hidden = !working;
+  document.getElementById("demo-resume").hidden = !demoFeatures.pause || Boolean(demoFeatures.departure);
+  document.getElementById("demo-departure-form").hidden = !working;
+  document.getElementById("demo-board-status").textContent = status.textContent;
+  const events = document.getElementById("demo-visit-events");
+  events.replaceChildren();
+  if (!demoFeatures.events.length) {
+    const item = document.createElement("li");
+    item.textContent = "Aucun événement simulé.";
+    events.append(item);
+  }
+  for (const event of demoFeatures.events) {
+    const item = document.createElement("li");
+    item.textContent = `${formatDate(event.at, { hour: "2-digit", minute: "2-digit", second: "2-digit" })} — ${event.label}`;
+    events.append(item);
+  }
   const catalog = document.getElementById("demo-catalog");
   catalog.replaceChildren();
   for (const name of FUTURE_MODULES) {
@@ -658,11 +679,30 @@ function bindInterface() {
   document.getElementById("demo-arrival").addEventListener("click", () => {
     if (!state.demo || !demoFeatures || demoFeatures.arrival) return;
     demoFeatures.arrival = new Date().toISOString();
+    demoFeatures.events.push({ at: demoFeatures.arrival, label: "Arrivée déclarée" });
+    renderDemoFeatures();
+  });
+  for (const [id, kind, label] of [
+    ["demo-lunch", "lunch", "Début de pause déjeuner"],
+    ["demo-break", "break", "Début de pause spontanée"]
+  ]) {
+    document.getElementById(id).addEventListener("click", () => {
+      if (!state.demo || !demoFeatures || !demoFeatures.arrival || demoFeatures.departure || demoFeatures.pause) return;
+      demoFeatures.pause = kind;
+      demoFeatures.events.push({ at: new Date().toISOString(), label });
+      renderDemoFeatures();
+    });
+  }
+  document.getElementById("demo-resume").addEventListener("click", () => {
+    if (!state.demo || !demoFeatures || !demoFeatures.pause || demoFeatures.departure) return;
+    const label = demoFeatures.pause === "lunch" ? "Fin de pause déjeuner" : "Fin de pause spontanée";
+    demoFeatures.pause = null;
+    demoFeatures.events.push({ at: new Date().toISOString(), label });
     renderDemoFeatures();
   });
   document.getElementById("demo-departure-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!state.demo || !demoFeatures || !demoFeatures.arrival || demoFeatures.departure) return;
+    if (!state.demo || !demoFeatures || !demoFeatures.arrival || demoFeatures.departure || demoFeatures.pause) return;
     const report = document.getElementById("demo-report").value.trim();
     if (!report || report.length > 4000) {
       document.getElementById("demo-visit-error").textContent = "Le rapport fictif doit contenir entre 1 et 4 000 caractères.";
@@ -670,6 +710,7 @@ function bindInterface() {
     }
     demoFeatures.departure = new Date().toISOString();
     demoFeatures.report = report;
+    demoFeatures.events.push({ at: demoFeatures.departure, label: "Départ déclaré avec rapport" });
     document.getElementById("demo-visit-error").textContent = "";
     renderDemoFeatures();
   });
