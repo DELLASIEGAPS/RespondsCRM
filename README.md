@@ -1,6 +1,6 @@
 # CRM mobile d’équipe
 
-Site web statique autonome, indépendant de MesArchives et du complément Outlook, destiné aux smartphones, tablettes et ordinateurs. Le dépôt GitHub dédié est prévu sous `DELLASIEGAPS/responds-crm`. Une fois GitHub Pages activé, l’adresse publique sera `https://dellasiegaps.github.io/responds-crm/`. Le sous-domaine `crm.dsdata.biz` et le lien depuis `www.dsdata.biz` nécessiteront ensuite une configuration DNS et une validation par l’administrateur du site. L’authentification, les données partagées et les justificatifs sont conçus pour Supabase.
+Site web statique autonome, indépendant de MesArchives et du complément Outlook, destiné aux smartphones, tablettes et ordinateurs. Il est aussi proposé comme application personnelle Microsoft Teams. Le dépôt est `DELLASIEGAPS/RespondsCRM` et son site GitHub Pages est `https://dellasiegaps.github.io/RespondsCRM/`. Le sous-domaine `crm.dsdata.biz` et le lien depuis `www.dsdata.biz` nécessiteront une configuration DNS et une validation par l’administrateur du site. L’authentification, les données partagées et les justificatifs sont conçus pour Supabase.
 
 ## État du prototype
 
@@ -22,9 +22,27 @@ Site web statique autonome, indépendant de MesArchives et du complément Outloo
 
 Le compte de démonstration n’est pas préconfiguré. Tant que Supabase n’est pas configuré, la connexion affiche un message explicite ; aucun contact ni suivi d’équipe n’est enregistré dans le navigateur.
 
+## Tester dans Microsoft Teams
+
+Le paquet d’application personnelle Teams est `RespondsCRM-Teams.zip`. Il ouvre le site HTTPS publié à `https://dellasiegaps.github.io/RespondsCRM/` et peut être testé dans Teams sur ordinateur et smartphone.
+
+1. Dans Teams, ouvrez **Applications** puis **Gérer vos applications** et choisissez **Télécharger une application personnalisée** (ou importez le paquet depuis le portail des développeurs Teams). Cette option dépend de la politique de votre organisation.
+2. Sélectionnez `RespondsCRM-Teams.zip`, puis ouvrez l’application personnelle « RE’SPOND’S CRM ».
+3. Pour tester une connexion et les données, configurez d’abord Supabase comme indiqué ci-dessus et utilisez un compte invité. Sans cette configuration, l’écran d’accès s’affiche volontairement sans compte de démonstration ni données locales.
+
+Le paquet cible l’adresse GitHub Pages ci-dessus. Si l’adresse du site change, modifiez `contentUrl`, `websiteUrl` et `validDomains` dans `teams-app/manifest.json`, puis recréez le ZIP. Avant une diffusion à toute l’organisation, faites valider les URL de confidentialité et de conditions d’utilisation dans le manifeste par l’administrateur.
+
+## Présence et accès client : travail en cours
+
+L’application actuellement publiée utilise toujours Supabase et ne comporte pas encore de pointage, d’espace client ni de notifications. Le fichier `presence/domain.js` contient seulement les règles métier testables d’une future solution Microsoft 365 / Azure : accès limité aux personnes explicitement affectées à la mission, arrivée et départ déclarés par le collaborateur, rapport obligatoire au départ. L’heure doit être fournie par le serveur. Tester ces règles avec `node --test presence/domain.test.js`.
+
+Ces fonctions ne constituent ni un serveur ni une protection d’accès à elles seules. Avant toute utilisation réelle, il reste notamment à mettre en place l’authentification Entra ID et l’invitation des clients, le stockage Azure, des autorisations serveur sur chaque requête, la prévention transactionnelle des arrivées simultanées, l’envoi fiable des e-mails au moyen d’une file transactionnelle et un suivi des échecs. Il faudra également fournir les interfaces collaborateur, responsable et client, configurer les applications Teams / Outlook et valider la confidentialité, l’information des personnes concernées et la durée de conservation. Aucune géolocalisation ni surveillance automatique n’est implémentée.
+
 ## Fichiers
 
 - `index.html`, `styles.css`, `app.js` : interface adaptative et opérations CRM.
 - `config.js` : URL du projet et clé publique uniquement.
 - `supabase/schema.sql` : tables, politiques RLS et bucket privé de justificatifs.
 - `manifest.webmanifest`, `sw.js` : installation mobile et cache limité aux ressources de l’interface ; les appels authentifiés et données privées ne sont jamais mis en cache hors ligne.
+- `teams-app/manifest.json` et `RespondsCRM-Teams.zip` : application personnelle Teams pour ordinateur et mobile.
+- `presence/domain.js` et `presence/domain.test.js` : règles métier de présence en cours de développement, sans stockage ni notification.

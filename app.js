@@ -584,13 +584,31 @@ function bindInterface() {
   }
 }
 
+async function initializeTeamsHost() {
+  if (window.parent === window) return "";
+  try {
+    if (!window.microsoftTeams?.app) throw new Error("SDK Microsoft Teams non chargé.");
+    await window.microsoftTeams.app.initialize();
+    document.documentElement.dataset.host = "teams";
+    return "";
+  } catch (error) {
+    console.error("Initialisation de l’application Teams impossible.", error);
+    return "Teams n’a pas pu initialiser l’application. Rechargez l’onglet ou ouvrez le site dans un navigateur.";
+  }
+}
+
 async function initialize() {
   bindInterface();
+  const teamsError = await initializeTeamsHost();
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
-    authMessage.textContent = "Configuration Supabase absente. Le site est prêt visuellement ; demandez à l’administrateur de configurer crm/config.js.";
+    authMessage.textContent = [
+      teamsError,
+      "Configuration Supabase absente. L’application Teams est prête ; demandez à l’administrateur de configurer config.js."
+    ].filter(Boolean).join(" ");
     document.querySelector("#login-form button[type=submit]").disabled = true;
     return;
   }
+  if (teamsError) authMessage.textContent = teamsError;
   try {
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
     state.client = createClient(config.supabaseUrl, config.supabaseAnonKey, {
