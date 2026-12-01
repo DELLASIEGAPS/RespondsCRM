@@ -30,7 +30,9 @@ Le paquet d’application personnelle Teams est `RespondsCRM-Teams.zip`. Il ouvr
 2. Sélectionnez `RespondsCRM-Teams.zip`, puis ouvrez l’application personnelle « RE’SPOND’S CRM ».
 3. Pour tester une connexion et les données, configurez d’abord Supabase comme indiqué ci-dessus et utilisez un compte invité. Sans cette configuration, l’écran d’accès s’affiche volontairement sans compte de démonstration ni données locales.
 
-Le paquet cible l’adresse GitHub Pages ci-dessus. Si l’adresse du site change, modifiez `contentUrl`, `websiteUrl` et `validDomains` dans `teams-app/manifest.json`, puis recréez le ZIP. Avant une diffusion à toute l’organisation, faites valider les URL de confidentialité et de conditions d’utilisation dans le manifeste par l’administrateur.
+Le paquet cible l’adresse GitHub Pages ci-dessus. Si l’adresse du site change, modifiez `contentUrl`, `websiteUrl` et `validDomains` dans `teams-app/manifest.json`, puis recréez le ZIP avec `.\teams-app\build-package.ps1 -OutputPath "$env:USERPROFILE\Downloads\RespondsCRM-Teams-installation.zip"` dans PowerShell. Choisissez un nom qui n'existe pas déjà : le script refuse d'écraser un fichier. Avant une diffusion à toute l’organisation, faites valider les URL de confidentialité et de conditions d’utilisation dans le manifeste par l’administrateur.
+
+Pour vérifier le paquet, ouvrez le [portail développeur Teams](https://dev.teams.microsoft.com/tools/store-validation), puis **Charger un package d’application**. Ce contrôle destiné au magasin ne remplace pas un test de déploiement dans votre organisation. Le ZIP doit contenir `manifest.json`, `color.png` et `outline.png` à sa racine ; ne l’ouvrez pas et ne l’enregistrez pas dans un éditeur de texte.
 
 ## Présence et accès client : travail en cours
 
